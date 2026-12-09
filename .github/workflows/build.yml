@@ -1,0 +1,80 @@
+name: Build Windows x64 & macOS Universal Plugins
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows-installer:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Configure CMake (x64)
+        run: cmake -B build -A x64
+
+      - name: Build VST3 Release
+        run: cmake --build build --config Release
+
+      - name: Collect VST3 Bundle into dist
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $vst3 = Get-ChildItem -Path build -Recurse -Directory -Filter "*.vst3" | Select-Object -First 1
+          if ($null -eq $vst3) {
+            Write-Error "No se encontro ninguna carpeta .vst3 en build"
+            exit 1
+          }
+          Copy-Item -Path $vst3.FullName -Destination "dist/API 2500-X Lilac Pro v3.vst3" -Recurse -Force
+          Write-Host "VST3 preparado en dist/ desde:" $vst3.FullName
+
+      - name: Build Windows .EXE Installer (Inno Setup)
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y
+          }
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer_win64.iss
+
+      - name: Upload Windows .EXE Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Instalar_API_2500X_LilacPro_v3_Win64
+          path: installer_out/Instalar_API_2500X_LilacPro_v3_Win64.exe
+
+  build-macos-universal:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Configure CMake (macOS Universal)
+        run: cmake -B build_mac -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET="11.0"
+
+      - name: Build VST3 & AU Release
+        run: cmake --build build_mac --config Release --parallel
+
+      - name: Package VST3 and AU into ZIP
+        run: |
+          mkdir -p dist_mac
+          VST3_PATH=$(find build_mac -name "*.vst3" -type d | head -n 1)
+          AU_PATH=$(find build_mac -name "*.component" -type d | head -n 1)
+
+          if [ -z "$VST3_PATH" ] && [ -z "$AU_PATH" ]; then
+            echo "No se encontraron bundles .vst3 ni .component"
+            exit 1
+          fi
+
+          [ -n "$VST3_PATH" ] && cp -R "$VST3_PATH" "dist_mac/"
+          [ -n "$AU_PATH" ] && cp -R "$AU_PATH" "dist_mac/"
+
+          cd dist_mac
+          zip -r -y "../API_2500X_LilacPro_v3_macOS_Universal.zip" ./*
+
+      - name: Upload macOS Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: API_2500X_LilacPro_v3_macOS_Universal
+          path: API_2500X_LilacPro_v3_macOS_Universal.zip
