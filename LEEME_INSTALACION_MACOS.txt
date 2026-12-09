@@ -1,0 +1,19 @@
+====================================================================
+API 2500-X LILAC PRO v3.5 - INSTALACION EN MACOS (VST3 + AU)
+====================================================================
+
+1. Descarga desde GitHub Actions el artefacto:
+   API_2500X_LilacPro_v3_macOS_Universal
+
+2. Descomprime el .zip y copia cada bundle a su carpeta del sistema:
+   - API 2500-X Lilac Pro v3.vst3      -> /Library/Audio/Plug-Ins/VST3/
+   - API 2500-X Lilac Pro v3.component -> /Library/Audio/Plug-Ins/Components/
+
+3. Si macOS muestra aviso de desarrollador no verificado (Gatekeeper), abre
+   Terminal y ejecuta estos dos comandos:
+
+   xattr -cr "/Library/Audio/Plug-Ins/VST3/API 2500-X Lilac Pro v3.vst3"
+   xattr -cr "/Library/Audio/Plug-Ins/Components/API 2500-X Lilac Pro v3.component"
+
+4. Reinicia o reescanea los plugins en tu DAW (Logic Pro, Fender Studio Pro,
+   Studio One, Reaper, etc.).

@@ -1,0 +1,17 @@
+====================================================================
+API 2500-X LILAC PRO v3.5 - KIT VST3 + INSTALADOR .EXE (WINDOWS x64)
+====================================================================
+
+NOVEDADES v3.5:
+- Barra inferior INFO ampliada con tipografia grande (16.5 pt) y hasta
+  2 lineas para leer todas las descripciones con total comodidad.
+- Texto del Smart Track Analyzer tambien ampliado a 14.5 pt.
+- Controles de Oversampling (OS: Off/2x/4x/8x) y Fase (Min-Ph/Lin-Ph)
+  movidos a la cabecera superior junto al contador real de latencia.
+- Bloque central despejado: desplegables anchos (Core, Thrust, Cal y
+  Trafo) en 2 filas holgadas + fila de botones LED.
+- Boton rapido A/B en cabecera + atajo de barra espaciadora para Bypass.
+- Pantallas OLED con unidades reales (dB, Hz, %, ms) y edicion directa
+  haciendo doble clic sobre el numero.
+- Instalador configurado con DisableDirPage=no para preguntar siempre
+  la carpeta de destino al instalar.
